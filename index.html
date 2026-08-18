@@ -5,135 +5,168 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Digimap Training Interactive Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen">
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Background Decorative Gradient -->
+  <div class="fixed top-0 left-0 right-0 h-64 bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-400 -z-10 opacity-90"></div>
 
   <!-- Header -->
-  <header class="bg-slate-800 border-b border-slate-700 p-6 sticky top-0 z-20 shadow-lg">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-sky-400">Digimap Training Dashboard</h1>
-        <p class="text-xs text-slate-400 mt-1">Interactive Analytics & Detailed Reports</p>
+  <header class="max-w-7xl mx-auto pt-8 px-6 pb-4">
+    <div class="bg-white/90 backdrop-blur-md rounded-2xl p-6 shadow-xl border border-white/20 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center font-bold text-xl shadow-inner">
+          📊
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Digimap Training Dashboard</h1>
+          <p class="text-xs font-medium text-slate-500">Interactive Analytics & Detail Monitoring</p>
+        </div>
       </div>
-      <button onclick="loadDashboardData()" class="bg-sky-600 hover:bg-sky-500 text-white font-medium px-4 py-2 rounded-lg text-sm transition flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+      <button onclick="loadDashboardData()" class="bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white font-semibold px-5 py-2.5 rounded-xl text-xs transition shadow-md hover:shadow-lg flex items-center gap-2">
+        <svg class="w-4 h-4 animate-spin-hover" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         Refresh Data
       </button>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto p-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-6 pb-12 space-y-6">
 
     <!-- Loading State -->
-    <div id="loading" class="text-center py-20">
-      <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-sky-500 border-t-transparent"></div>
-      <p class="mt-4 text-slate-400 font-medium">Memuat Data Terbaru...</p>
+    <div id="loading" class="bg-white rounded-2xl p-12 text-center shadow-lg border border-slate-100 my-8">
+      <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-indigo-500 border-t-transparent"></div>
+      <p class="mt-4 text-slate-600 font-medium text-sm">Sedang mengambil data terbaru...</p>
     </div>
 
     <!-- Dashboard Content -->
     <div id="content" class="hidden space-y-6">
 
-      <!-- FILTER BAR (NEW FEATURE) -->
-      <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 shadow-md space-y-3">
-        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Filter & Pencarian Data</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Filter Search Text -->
-          <div>
-            <label class="text-xs text-slate-400 block mb-1">Cari Nama / Kata Kunci</label>
-            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Ketik nama peserta atau materi..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+      <!-- Summary Metrics Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Assessment Card -->
+        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 hover:shadow-lg transition">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Assessment</span>
+              <h3 id="total-assessment" class="text-4xl font-extrabold text-slate-900 mt-3">0</h3>
+              <p class="text-xs text-slate-500 mt-1 font-medium">Peserta terdaftar</p>
+            </div>
+            <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-xl">
+              👨‍💻
+            </div>
           </div>
-          <!-- Filter Tab Active -->
+        </div>
+
+        <!-- Training Card -->
+        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 hover:shadow-lg transition">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">Training Log</span>
+              <h3 id="total-training" class="text-4xl font-extrabold text-slate-900 mt-3">0</h3>
+              <p id="total-durasi" class="text-xs text-slate-500 mt-1 font-medium">Sesi Dilaksanakan</p>
+            </div>
+            <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-xl">
+              📖
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback Card -->
+        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 hover:shadow-lg transition">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md">Feedback</span>
+              <h3 id="total-feedback" class="text-4xl font-extrabold text-slate-900 mt-3">0</h3>
+              <p class="text-xs text-slate-500 mt-1 font-medium">Respon Masuk</p>
+            </div>
+            <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-xl">
+              ⭐
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100 space-y-3">
+        <div class="flex items-center gap-2 text-slate-700 font-semibold text-sm">
+          <span>🔍</span> Filter & Pencarian Data
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label class="text-xs text-slate-400 block mb-1">Kategori Data</label>
-            <select id="filter-category" onchange="applyFilters()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+            <label class="text-xs font-medium text-slate-500 block mb-1">Cari Kata Kunci</label>
+            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Ketik nama, materi, atau tanggal..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-500 block mb-1">Kategori Halaman</label>
+            <select id="filter-category" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition">
               <option value="all">Semua Data</option>
               <option value="assessment">Assessment</option>
               <option value="training">Training Log</option>
               <option value="feedback">Feedback</option>
             </select>
           </div>
-          <!-- Filter Reset Button -->
           <div class="flex items-end">
-            <button onclick="resetFilters()" class="w-full bg-slate-700 hover:bg-slate-600 text-slate-300 font-medium px-4 py-2 rounded-lg text-xs transition">
+            <button onclick="resetFilters()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium px-4 py-2 rounded-xl text-xs transition">
               Reset Filter
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Summary Metrics Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 flex items-center justify-between">
-          <div>
-            <p class="text-slate-400 text-sm font-medium">Peserta Assessment</p>
-            <p id="total-assessment" class="text-3xl font-bold text-sky-400 mt-1">0</p>
-            <p class="text-xs text-slate-500 mt-1">Orang terdaftar</p>
-          </div>
-          <div class="p-3 bg-sky-500/10 text-sky-400 rounded-lg text-2xl">👤</div>
-        </div>
-        <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 flex items-center justify-between">
-          <div>
-            <p class="text-slate-400 text-sm font-medium">Sesi Training</p>
-            <p id="total-training" class="text-3xl font-bold text-emerald-400 mt-1">0</p>
-            <p id="total-durasi" class="text-xs text-slate-400 mt-1">Durasi Terdata</p>
-          </div>
-          <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-lg text-2xl">📚</div>
-        </div>
-        <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 flex items-center justify-between">
-          <div>
-            <p class="text-slate-400 text-sm font-medium">Feedback Masuk</p>
-            <p id="total-feedback" class="text-3xl font-bold text-purple-400 mt-1">0</p>
-            <p class="text-xs text-slate-500 mt-1">Respon survei</p>
-          </div>
-          <div class="p-3 bg-purple-500/10 text-purple-400 rounded-lg text-2xl">⭐</div>
-        </div>
-      </div>
-
-      <!-- TABEL ASSESSMENT (DETAIL) -->
-      <div id="section-assessment" class="bg-slate-800 border border-slate-700 rounded-xl p-5 space-y-4">
-        <div class="flex justify-between items-center">
-          <h2 class="text-lg font-semibold text-sky-400">Rincian Data Assessment</h2>
-          <span id="count-assessment" class="text-xs text-slate-400">0 Data</span>
+      <!-- TABEL ASSESSMENT -->
+      <div id="section-assessment" class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-indigo-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Data Assessment Peserta
+          </h2>
+          <span id="count-assessment" class="text-xs font-medium text-slate-400 bg-slate-100 px-3 py-1 rounded-full">0 Data</span>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs text-slate-300">
-            <thead class="bg-slate-700/50 text-slate-400 uppercase">
+          <table class="w-full text-left text-xs text-slate-600">
+            <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider">
               <tr id="head-assessment"></tr>
             </thead>
-            <tbody id="body-assessment" class="divide-y divide-slate-700"></tbody>
+            <tbody id="body-assessment" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- TABEL TRAINING LOG (DETAIL) -->
-      <div id="section-training" class="bg-slate-800 border border-slate-700 rounded-xl p-5 space-y-4">
-        <div class="flex justify-between items-center">
-          <h2 class="text-lg font-semibold text-emerald-400">Rincian Training Log</h2>
-          <span id="count-training" class="text-xs text-slate-400">0 Data</span>
+      <!-- TABEL TRAINING LOG -->
+      <div id="section-training" class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-emerald-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Data Training Log
+          </h2>
+          <span id="count-training" class="text-xs font-medium text-slate-400 bg-slate-100 px-3 py-1 rounded-full">0 Data</span>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs text-slate-300">
-            <thead class="bg-slate-700/50 text-slate-400 uppercase">
+          <table class="w-full text-left text-xs text-slate-600">
+            <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider">
               <tr id="head-training"></tr>
             </thead>
-            <tbody id="body-training" class="divide-y divide-slate-700"></tbody>
+            <tbody id="body-training" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- TABEL FEEDBACK (DETAIL) -->
-      <div id="section-feedback" class="bg-slate-800 border border-slate-700 rounded-xl p-5 space-y-4">
-        <div class="flex justify-between items-center">
-          <h2 class="text-lg font-semibold text-purple-400">Rincian Feedback Survey</h2>
-          <span id="count-feedback" class="text-xs text-slate-400">0 Data</span>
+      <!-- TABEL FEEDBACK -->
+      <div id="section-feedback" class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-amber-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Rekap Feedback
+          </h2>
+          <span id="count-feedback" class="text-xs font-medium text-slate-400 bg-slate-100 px-3 py-1 rounded-full">0 Data</span>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs text-slate-300">
-            <thead class="bg-slate-700/50 text-slate-400 uppercase">
+          <table class="w-full text-left text-xs text-slate-600">
+            <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider">
               <tr id="head-feedback"></tr>
             </thead>
-            <tbody id="body-feedback" class="divide-y divide-slate-700"></tbody>
+            <tbody id="body-feedback" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -169,7 +202,6 @@
     }
 
     function renderAll() {
-      // Total Metrics Update
       document.getElementById('total-assessment').innerText = rawData.assessment.length;
       document.getElementById('total-training').innerText = rawData.training.length;
       document.getElementById('total-feedback').innerText = rawData.feedback.length;
@@ -181,17 +213,14 @@
       const searchText = document.getElementById('filter-search').value.toLowerCase();
       const selectedCategory = document.getElementById('filter-category').value;
 
-      // Show/Hide Section based on category selection
       document.getElementById('section-assessment').style.display = (selectedCategory === 'all' || selectedCategory === 'assessment') ? 'block' : 'none';
       document.getElementById('section-training').style.display = (selectedCategory === 'all' || selectedCategory === 'training') ? 'block' : 'none';
       document.getElementById('section-feedback').style.display = (selectedCategory === 'all' || selectedCategory === 'feedback') ? 'block' : 'none';
 
-      // Filter Data Text
       const filteredAssessment = filterArrayByText(rawData.assessment, searchText);
       const filteredTraining = filterArrayByText(rawData.training, searchText);
       const filteredFeedback = filterArrayByText(rawData.feedback, searchText);
 
-      // Render Dynamic Detailed Tables
       renderFullTable('head-assessment', 'body-assessment', filteredAssessment, 'count-assessment');
       renderFullTable('head-training', 'body-training', filteredTraining, 'count-training');
       renderFullTable('head-feedback', 'body-feedback', filteredFeedback, 'count-feedback');
@@ -214,30 +243,27 @@
       countEl.innerText = `${data.length} Data Ditampilkan`;
 
       if (data.length === 0) {
-        tbody.innerHTML = `<tr><td class="p-4 text-center text-slate-500">Tidak ada data yang cocok dengan filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td class="p-4 text-center text-slate-400 font-medium">Tidak ada data yang cocok dengan filter.</td></tr>`;
         return;
       }
 
-      // Ambil seluruh nama kolom (header)
       const headers = Object.keys(data[0]).filter(k => k !== '_rowIndex');
 
-      // Build Headers
       const thNo = document.createElement('th');
-      thNo.className = "px-4 py-3 border-b border-slate-700";
+      thNo.className = "px-4 py-3 border-b border-slate-100";
       thNo.innerText = "No";
       thead.appendChild(thNo);
 
       headers.forEach(h => {
         const th = document.createElement('th');
-        th.className = "px-4 py-3 border-b border-slate-700 whitespace-nowrap";
+        th.className = "px-4 py-3 border-b border-slate-100 whitespace-nowrap";
         th.innerText = h;
         thead.appendChild(th);
       });
 
-      // Build Body Rows
       data.forEach((row, idx) => {
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-slate-700/30 transition";
+        tr.className = "hover:bg-indigo-50/40 transition";
 
         const tdNo = document.createElement('td');
         tdNo.className = "px-4 py-3 text-slate-400 font-medium";
@@ -246,7 +272,7 @@
 
         headers.forEach(h => {
           const td = document.createElement('td');
-          td.className = "px-4 py-3 whitespace-nowrap truncate max-w-xs";
+          td.className = "px-4 py-3 whitespace-nowrap truncate max-w-xs font-medium";
           td.innerText = row[h] !== undefined ? row[h] : '';
           tr.appendChild(td);
         });
@@ -261,7 +287,6 @@
       applyFilters();
     }
 
-    // Auto load on initialization
     loadDashboardData();
   </script>
 </body>
